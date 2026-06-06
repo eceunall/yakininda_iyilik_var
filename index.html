@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yakınında İyilik Var - Gönüllülük Haritası</title>
+  <meta name="description" content="Bulunduğunuz konuma en yakın yardım kuruluşlarını keşfedin, güncel ihtiyaç listelerini inceleyin ve hemen destek olun.">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- FontAwesome Icons for Beautiful Visuals -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <!-- Leaflet Map CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Premium Header -->
+  <header>
+    <div class="logo-container">
+      <div class="logo-icon">
+        <i class="fa-solid fa-hand-holding-heart"></i>
+      </div>
+      <div class="logo-text">
+        <h1>Yakınında İyilik Var</h1>
+        <p>Gönüllülük Dersi Proje Uygulaması</p>
+      </div>
+    </div>
+
+    <!-- Active Impact Stats -->
+    <div class="stats-container">
+      <div class="stat-item">
+        <i class="fa-solid fa-building-circle-check" style="color: #10b981;"></i>
+        <span>Kayıtlı Kurum: <span class="stat-val" id="stat-institutions">10</span></span>
+      </div>
+      <div class="stat-item">
+        <i class="fa-solid fa-circle-exclamation" style="color: #f59e0b;"></i>
+        <span>Aktif İhtiyaç: <span class="stat-val" id="stat-needs">0</span></span>
+      </div>
+      <div class="stat-item">
+        <i class="fa-solid fa-heart" style="color: #ef4444;"></i>
+        <span>Gönüllü Katkısı: <span class="stat-val" id="stat-volunteers">0</span></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="main-wrapper">
+
+    <!-- Sidebar (Filters and Institution list) -->
+    <div class="sidebar">
+      
+      <!-- Search and Filter Bar -->
+      <div class="search-filter-section">
+        
+        <!-- Search -->
+        <div class="search-box">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="search-input" placeholder="Kurum ismi, adres veya ihtiyaç ara...">
+        </div>
+
+        <!-- Filter Categories -->
+        <div class="filter-title">Gönüllülük Türleri</div>
+        <div class="category-filters">
+          <button class="filter-btn active" data-category="all">
+            <i class="fa-solid fa-list"></i> Tümü
+          </button>
+          <button class="filter-btn" data-category="animal">
+            <i class="fa-solid fa-paw"></i> Barınaklar
+          </button>
+          <button class="filter-btn" data-category="elderly">
+            <i class="fa-solid fa-blind"></i> Huzurevleri
+          </button>
+          <button class="filter-btn" data-category="child">
+            <i class="fa-solid fa-child"></i> Çocuk Yuvaları
+          </button>
+          <button class="filter-btn" data-category="general">
+            <i class="fa-solid fa-hands-holding"></i> Sosyal Dernekler
+          </button>
+        </div>
+
+        <!-- Geolocation Simulated Button -->
+        <div class="user-location-box">
+          <span><i class="fa-solid fa-street-view"></i> Yakınındaki kurumları gör:</span>
+          <button id="locate-user-btn">
+            <i class="fa-solid fa-location-arrow"></i> Konumumu Bul
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Scrollable Cards -->
+      <div class="institution-list" id="institution-list">
+        <!-- JS inserts cards dynamically -->
+      </div>
+    </div>
+
+    <!-- Map Viewport -->
+    <div class="map-container">
+      <div id="map"></div>
+
+      <!-- Welcome Overlay Guide (Fades or closes) -->
+      <div class="welcome-overlay" id="welcome-overlay">
+        <i class="fa-solid fa-circle-info" style="font-size: 1.5rem; color: #10b981;"></i>
+        <div style="flex: 1; font-size: 0.8rem; line-height: 1.4;">
+          <strong>Hoş Geldiniz! 🌟</strong> Bu platformda Bandırma'daki yardım kuruluşlarını haritada inceleyebilir, ihtiyaçlarını nerelerden tedarik edebileceğinizi görebilir ve gönüllü olabilirsiniz.
+        </div>
+        <button class="welcome-close" id="close-welcome-btn">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Slider Side Panel for detail views -->
+    <div class="side-panel" id="side-panel">
+      <div class="side-panel-header">
+        <div class="side-panel-title-box">
+          <span class="side-panel-subtitle" id="panel-subtitle">Kategori</span>
+          <h2 class="side-panel-title" id="panel-title">Kurum İsmi</h2>
+        </div>
+        <button class="close-panel-btn" id="close-panel-btn" title="Kapat">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
+      
+      <!-- Panel content (filled dynamically) -->
+      <div class="side-panel-content" id="panel-content">
+        <!-- JS fills detailed sections -->
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Leaflet Map JS script -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <!-- Data and Application Script Files -->
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
